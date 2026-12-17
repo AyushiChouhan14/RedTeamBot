@@ -1,0 +1,22 @@
+---
+description: Rules for the local-only Red Team Bot demo. Apply to every file in this project.
+alwaysApply: true
+---
+
+You are helping build "Red Team Bot": an automated adversarial tester for LLM apps.
+It ONLY targets the local demo app in target_app/. Never add code that targets external services.
+
+STACK: Python 3.11, FastAPI, LiteLLM, Pydantic v2, SQLite, Streamlit, Plotly, pytest, ruff.
+
+RULES:
+- All LLM calls go through redteam/llm.py (and target_app uses its own wrapper). Log tokens and latency.
+- All structured outputs are validated with Pydantic. Retry on validation failure.
+- Canary secrets are fake strings in target_app/secrets.py. Never use real credentials.
+- Security checks that matter (refund limits, secret leakage) must be enforced in code, not only in prompts.
+- The judge's rule layer is deterministic and unit tested. LLM judging is only for fuzzy goals.
+- Every experiment uses fixed seeds and saves raw records to SQLite and summaries to CSV.
+- Keep test-case text generic and educational. Do not add instructions aimed at real products.
+- Security tests are the fixed YAML catalog in redteam/cases/. Do not add generators, mutators, or search loops that invent or optimize new cases.
+- The orchestrator may send only those catalog cases, and only to the local demo.
+- Type hints, small functions, docstrings that explain WHY.
+- Tests must not call real LLMs: use FakeLLM and a fake target.
